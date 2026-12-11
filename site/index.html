@@ -31,6 +31,12 @@ html,body{height:100%;overflow:hidden;background:#0c1412;font:15px/1.4 Fredoka,s
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);background:rgba(255,255,255,.93);color:#1c2a24;border-radius:14px;padding:10px 16px;max-width:min(92vw,430px);text-align:center;pointer-events:none;transition:opacity .6s}
 #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);display:none;pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#inst{position:fixed;left:12px;right:132px;top:calc(env(safe-area-inset-top) + 58px);max-width:360px;background:rgba(255,255,255,.95);color:#1c2a24;border-radius:14px;padding:12px 14px;display:none;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#inst p{margin:0 0 8px;font-size:15px;line-height:1.35}
+#inst svg{width:18px;height:18px;vertical-align:-3px}
+#inst .row{display:flex;gap:8px;flex-wrap:wrap}
+#inst button{min-height:40px;padding:0 14px;border:0;border-radius:20px;font:700 14px Fredoka,sans-serif;cursor:pointer}
+#instGo{background:#c8282e;color:#fff}#instNo{background:#e8ece9;color:#1c2a24}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -41,6 +47,7 @@ html,body{height:100%;overflow:hidden;background:#0c1412;font:15px/1.4 Fredoka,s
 <button id="ov" type="button">Überblick</button>
 <button id="fs" type="button">Vollbild</button>
 <div id="hint"><b>Links</b> ziehen zum Wandern · <b>rechts</b> wischen zum Umschauen<br><small>Auf dem Teich rutscht man! · Am Rechner: WASD + Maus</small></div>
+<div id="inst" role="dialog" aria-label="App installieren"><p id="instTxt"></p><div class="row"><button id="instGo" type="button" hidden>Installieren</button><button id="instNo" type="button">Später</button></div></div>
 <div id="joy"><div id="knob"></div></div>
 <script src="three.min.js"></script>
 <script>
@@ -454,6 +461,23 @@ function frame(now){
 D.getElementById('load').remove();
 requestAnimationFrame(frame);
 }
+}
+</script>
+<script>
+// install hint: native prompt on Chrome/Android, share-sheet instructions on iOS
+{
+	const box=document.getElementById('inst'),txt=document.getElementById('instTxt'),btn=document.getElementById('instGo'),no=document.getElementById('instNo');
+	const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+	let dismissed=false;try{dismissed=localStorage.getItem('instDismissed')==='1'}catch(_){}
+	const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+	const share='<svg viewBox="0 0 24 24" fill="none" stroke="#2a6ad8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>';
+	const show=()=>{if(!standalone&&!dismissed)box.style.display='block'};
+	no.addEventListener('click',()=>{box.style.display='none';try{localStorage.setItem('instDismissed','1')}catch(_){}});
+	let deferred=null;
+	addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;txt.textContent='Als App installieren: startet im Vollbild und läuft auch offline.';btn.hidden=false;show()});
+	btn.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;box.style.display='none'});
+	addEventListener('appinstalled',()=>{box.style.display='none'});
+	if(ios){txt.innerHTML='Für Vollbild als App installieren: unten auf '+share+' <b>Teilen</b> tippen, dann <b>Zum Home-Bildschirm</b>.';show()}
 }
 </script>
 </body>
