@@ -451,7 +451,7 @@ function frame(now){
 	const tx=(-sy*f+cy*s)*sp,tz=(-cy*f-sy*s)*sp,ice=inPond(pos.x,pos.z)&&eyeT<5,k=Math.min(1,(ice?1.3:14)*dt);
 	vel.x+=(tx-vel.x)*k;vel.y+=(tz-vel.y)*k;
 	const h0=ground(pos.x,pos.z),steep=eyeT>5?99:1.1;
-	for(const [ax,az] of [[vel.x*dt,0],[0,vel.y*dt]]){const nx=pos.x+ax,nz=pos.z+az,st=Math.hypot(ax,az);if(st<1e-6)continue;const nh=ground(nx,nz);if(free(nx,nz)&&(nh-h0)/st<steep){pos.x=nx;pos.z=nz}else if(ax)vel.x=0;else vel.y=0}
+	for(const [ax,az] of [[vel.x*dt,0],[0,vel.y*dt]]){const nx=pos.x+ax,nz=pos.z+az,st=Math.hypot(ax,az);if(st<1e-6)continue;const nh=ground(nx,nz);if(free(nx,nz)&&((nh-h0)/st<steep||bridgeH(nx,nz)>0)){pos.x=nx;pos.z=nz}else if(ax)vel.x=0;else vel.y=0}
 	eye+=(eyeT-eye)*Math.min(1,dt*3);
 	const mv=Math.hypot(vel.x,vel.y)/sp;bob+=mv*dt*9*(ice?0:1);
 	C.position.set(pos.x,ground(pos.x,pos.z)+eye+Math.sin(bob)*.03,pos.z);C.rotation.y=yaw;C.rotation.x=pitch;
